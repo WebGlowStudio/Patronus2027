@@ -15,6 +15,8 @@
   let frostTarget = 0;
   let soulOn = false;
   let burstAt = 0;
+  let spellWaveAt = 0;
+  let burstWaveAt = 0;
   const flash = document.getElementById("flash");
   const soundBtn = document.getElementById("soundBtn");
   const soundLabel = document.getElementById("soundLabel");
@@ -231,6 +233,120 @@
     fern(x2, y2, ang + 0.08, len * 0.62, depth - 1, alpha * 0.9);
   }
 
+
+  function wavyRing(c, cx, cy, radius, t, phase) {
+    const steps = 110;
+    c.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const ang = (i / steps) * Math.PI * 2;
+      const wobble =
+        Math.sin(ang * 4 + t / 380 + phase) * radius * 0.055 +
+        Math.sin(ang * 7 - t / 290 + phase * 1.4) * radius * 0.032 +
+        Math.sin(ang * 11 + t / 510 + phase) * radius * 0.016;
+      const rr = Math.max(4, radius + wobble);
+      const x = cx + Math.cos(ang) * rr;
+      const y = cy + Math.sin(ang) * rr;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.closePath();
+  }
+
+  function drawOneWaveSet(t, started, origin, life) {
+    if (!started) return;
+    const age = (t - started) / 1000;
+    if (age < 0 || age > life) return;
+    const maxR = Math.max(W, H) * 0.78;
+    const scale = Math.max(1, Math.min(W, H) / 520);
+    fctx.save();
+    fctx.globalCompositeOperation = "lighter";
+    const rings = 6;
+    for (let i = 0; i < rings; i++) {
+      const delay = i * 0.16;
+      const local = age - delay;
+      if (local < 0) continue;
+      const p = Math.min(1, local / (life - delay * 0.4));
+      const ease = 1 - Math.pow(1 - p, 1.7);
+      const radius = 16 + ease * maxR;
+      const fadeIn = Math.min(1, local / 0.18);
+      const fadeOut = p > 0.62 ? Math.max(0, 1 - (p - 0.62) / 0.38) : 1;
+      const alpha = fadeIn * fadeOut;
+      if (alpha <= 0.01) continue;
+
+      // luminous mist bloom behind the ripple
+      const bloom = fctx.createRadialGradient(origin.x, origin.y, radius * 0.72, origin.x, origin.y, radius * 1.08);
+      bloom.addColorStop(0, "rgba(150, 196, 255, 0)");
+      bloom.addColorStop(0.72, "rgba(150, 196, 255," + (0.05 * alpha) + ")");
+      bloom.addColorStop(0.9, "rgba(196, 222, 255," + (0.08 * alpha) + ")");
+      bloom.addColorStop(1, "rgba(140, 186, 255, 0)");
+      fctx.fillStyle = bloom;
+      fctx.beginPath();
+      fctx.arc(origin.x, origin.y, radius * 1.08, 0, Math.PI * 2);
+      fctx.fill();
+
+      fctx.shadowColor = "rgba(186, 220, 255, 0.95)";
+      fctx.shadowBlur = 10;
+      wavyRing(fctx, origin.x, origin.y, radius, t, i * 1.3);
+      fctx.strokeStyle = "rgba(150, 196, 255," + (0.09 * alpha) + ")";
+      fctx.lineWidth = (7 + (1 - p) * 4) * scale;
+      fctx.stroke();
+
+      fctx.shadowBlur = 8;
+      wavyRing(fctx, origin.x, origin.y, radius, t, i * 1.3 + 0.4);
+      fctx.strokeStyle = "rgba(206, 228, 255," + (0.30 * alpha) + ")";
+      fctx.lineWidth = (2.2 + (1 - p) * 1.4) * scale;
+      fctx.stroke();
+
+      wavyRing(fctx, origin.x, origin.y, radius * 0.985, t, i * 1.3);
+      fctx.strokeStyle = "rgba(244, 250, 255," + (0.26 * alpha) + ")";
+      fctx.lineWidth = 1.6;
+      fctx.stroke();
+
+      // soft mist pearls riding the wave
+      const pearls = W < 700 ? 10 : 16;
+      for (let k = 0; k < pearls; k++) {
+        const ang = (k / pearls) * Math.PI * 2 + i * 0.4 + t / 1800;
+        const wobble = Math.sin(ang * 4 + t / 380 + i) * radius * 0.05;
+        const rr = radius + wobble;
+        const x = origin.x + Math.cos(ang) * rr;
+        const y = origin.y + Math.sin(ang) * rr;
+        const rad = 16 + (k % 3) * 7;
+        const g = fctx.createRadialGradient(x, y, 0, x, y, rad);
+        g.addColorStop(0, "rgba(214, 232, 255," + (0.10 * alpha) + ")");
+        g.addColorStop(0.5, "rgba(164, 204, 255," + (0.08 * alpha) + ")");
+        g.addColorStop(1, "rgba(130, 180, 255, 0)");
+        fctx.fillStyle = g;
+        fctx.beginPath();
+        fctx.arc(x, y, rad, 0, Math.PI * 2);
+        fctx.fill();
+      }
+    }
+
+    const coreFade = age < 0.7 ? 1 - age / 0.9 : Math.max(0, 0.25 - (age - 0.7) * 0.15);
+    if (coreFade > 0) {
+      const core = fctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, 70);
+      core.addColorStop(0, "rgba(255, 255, 255," + (0.55 * coreFade) + ")");
+      core.addColorStop(0.4, "rgba(190, 220, 255," + (0.28 * coreFade) + ")");
+      core.addColorStop(1, "rgba(140, 186, 255, 0)");
+      fctx.fillStyle = core;
+      fctx.beginPath();
+      fctx.arc(origin.x, origin.y, 70, 0, Math.PI * 2);
+      fctx.fill();
+    }
+    fctx.restore();
+  }
+
+  function drawPatronusWaves(t) {
+    if (spellWaveAt) {
+      drawOneWaveSet(t, spellWaveAt, wandTip(), 2.7);
+      if ((t - spellWaveAt) / 1000 > 2.8) spellWaveAt = 0;
+    }
+    if (burstWaveAt) {
+      const origin = centerOf(".milica-p", 0.72, 0.34);
+      drawOneWaveSet(t, burstWaveAt, origin, 2.9);
+      if ((t - burstWaveAt) / 1000 > 3.0) burstWaveAt = 0;
+    }
+  }
+
   function drawFrost(t) {
     frostAmt += (frostTarget - frostAmt) * 0.04;
     fctx.clearRect(0, 0, W, H);
@@ -360,6 +476,7 @@
     drawMistRibbon(t);
     drawShock(t);
     drawFrost(t);
+    drawPatronusWaves(t);
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -560,6 +677,8 @@
     frostAmt = 0;
     soulOn = false;
     burstAt = 0;
+    spellWaveAt = 0;
+    burstWaveAt = 0;
     scenes.cast.classList.remove("spell-on");
     castStarted = 0;
     shock = 0;
@@ -587,6 +706,7 @@
       const p = wandTip();
       spellStarted = performance.now();
       shock = spellStarted;
+      spellWaveAt = spellStarted;
       spawnBurst(W * 0.55, H * 0.42, 46, ["#ffffff", "#e7f2ff", "#c5dcff", "#f4f8ff"]);
       spawnBurst(p.x, p.y, 22, ["#ffffff", "#d6e8ff", "#b7d4ff"]);
     });
@@ -615,6 +735,7 @@
       soulOn = false;
       frostTarget = 0;
       burstAt = performance.now();
+      burstWaveAt = burstAt;
       setTale("Expecto Patronum!", "Expecto Patronum!", "Svetlost tera tamu.");
       show("burst");
       spawnBurst(W * 0.5, H * 0.42, 40, ["#ffffff", "#d6e8ff", "#b7d4ff", "#ffe8ea"]);
