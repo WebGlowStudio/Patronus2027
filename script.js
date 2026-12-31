@@ -335,8 +335,10 @@
   }
 
   replay.addEventListener("click", async () => {
-    await tryUnlock();
+    const ok = await tryUnlock();
+    if (ok) setSound(true);
     run();
+    if (ok && soundOn) chimeCast();
   });
 
   window.addEventListener("resize", resize);
