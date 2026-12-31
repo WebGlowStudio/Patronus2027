@@ -343,7 +343,7 @@ h1 {
 
 @media (max-width: 899px) {
   .finale .pair { width: min(100vw, 520px); margin-top: 8px; }
-  .finale .art.mini img { transform: scale(1.06); }
+  .finale .art.mini img { transform: none; }
   .finale h2 { font-size: clamp(1.7rem, 7.4vw, 2.4rem); }
   .wish { padding: 0 8px; }
 }
