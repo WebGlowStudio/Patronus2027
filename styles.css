@@ -182,7 +182,7 @@ h1 {
 }
 .cast.spell-on .spell { animation: spellIn 1.1s ease both; }
 @keyframes spellIn {
-  0% { opacity: 0; transform: scale(0.72); filter: none; letter-spacing: 0.28em; }
+  0% { opacity: 0; transform: scale(0.72); filter: none; letter-spacing: 0.06em; }
   55% { opacity: 1; transform: scale(1.06); filter: blur(0); }
   100% { opacity: 1; transform: scale(1); letter-spacing: 0.04em; }
 }
@@ -353,7 +353,338 @@ h1 {
   .cast.spell-on .spell { animation-name: spellInUp; }
 }
 @keyframes spellInUp {
-  0% { opacity: 0; transform: translateY(-18vh) scale(0.72); letter-spacing: 0.28em; }
+  0% { opacity: 0; transform: translateY(-18vh) scale(0.72); letter-spacing: 0.06em; }
   55% { opacity: 1; transform: translateY(-18vh) scale(1.06); }
   100% { opacity: 1; transform: translateY(-18vh) scale(1); letter-spacing: 0.04em; }
+}
+
+
+/* v5 cinematic forest */
+.forest {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #06101f;
+}
+.forest picture, .forest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.forest img {
+  object-fit: cover;
+  object-position: center 42%;
+  transform: scale(1.06);
+  animation: forestBreath 22s ease-in-out infinite alternate;
+}
+@keyframes forestBreath {
+  from { transform: scale(1.06) translate3d(0, 0, 0); }
+  to { transform: scale(1.12) translate3d(-1.2%, -0.8%, 0); }
+}
+#sky { z-index: 1; }
+.mist {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 70% 22% at 30% 72%, rgba(190, 220, 255, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 18% at 75% 78%, rgba(160, 200, 255, 0.14), transparent 72%),
+    radial-gradient(ellipse 80% 16% at 50% 88%, rgba(210, 230, 255, 0.12), transparent 70%);
+  animation: mistDrift 18s ease-in-out infinite alternate;
+}
+.vignette {
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(2, 6, 16, 0.28), transparent 22%, transparent 68%, rgba(2, 6, 16, 0.42)),
+    radial-gradient(ellipse at center, transparent 48%, rgba(0, 4, 14, 0.42) 100%);
+}
+.eyebrow { color: #d7e6ff; text-shadow: 0 2px 10px rgba(0,0,0,0.75); }
+h1, h2 { color: #f4f8ff; text-shadow: 0 2px 16px rgba(0, 8, 24, 0.85), 0 0 28px rgba(170, 210, 255, 0.45); }
+.sub, .caption, .wish { text-shadow: 0 2px 10px rgba(0, 6, 18, 0.85); }
+.who { color: #f3f7ff; text-shadow: 0 2px 14px rgba(0, 8, 24, 0.8), 0 0 22px rgba(180, 215, 255, 0.5); }
+
+.spell {
+  color: #f7fbff;
+  text-shadow:
+    0 0 8px #fff,
+    0 0 22px #cfe6ff,
+    0 0 46px rgba(120, 180, 255, 0.95),
+    0 0 90px rgba(80, 140, 255, 0.7);
+}
+.flash {
+  background: radial-gradient(circle at 58% 40%, rgba(236, 246, 255, 0.92), rgba(150, 196, 255, 0.42) 26%, rgba(90, 140, 230, 0.16) 50%, transparent 72%);
+}
+
+.art { width: min(100vw, 920px); }
+.art img {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.milos .art img,
+.finale .art.mini:first-child img {
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 26px rgba(255, 70, 80, 0.35));
+}
+.milica .art img,
+.finale .art.mini:last-child img {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 0 22px rgba(170, 210, 255, 0.55)) drop-shadow(0 0 48px rgba(120, 170, 255, 0.28));
+}
+.patron.is-on .art { animation: patronFloat 1.5s cubic-bezier(.2,.7,.2,1) both, patronBreath 5.5s 1.5s ease-in-out infinite; }
+@keyframes patronFloat {
+  0% { opacity: 0; transform: scale(0.78) translateY(28px); filter: blur(8px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes patronBreath {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.finale .pair { width: min(100vw, 1180px); }
+.finale .art.mini img { transform: scale(1.12); }
+.finale h2 {
+  color: #f7fbff;
+  text-shadow: 0 2px 16px rgba(0, 8, 24, 0.8), 0 0 28px rgba(180, 215, 255, 0.55);
+}
+.art.mini figcaption { color: #e7f0ff; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+
+@media (min-width: 900px) {
+  .art { width: min(78vw, 980px); }
+  .forest img { object-position: center 48%; }
+  .finale .pair { width: min(92vw, 1240px); }
+  .finale .art.mini img { transform: scale(1.08); }
+}
+@media (max-width: 899px) {
+  .art { width: min(108vw, 560px); }
+  .finale .pair { width: min(100vw, 560px); margin-top: 4px; }
+  .finale .art.mini img { transform: scale(1.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forest img, .mist { animation: none; }
+}
+
+/* v6 story: characters, dementors, frost */
+#frost {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 7;
+  pointer-events: none;
+}
+.tale {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.tale-copy {
+  position: absolute;
+  top: max(52px, calc(env(safe-area-inset-top) + 46px));
+  left: 16px;
+  right: 16px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.tale .eyebrow { margin-bottom: 6px; }
+.tale h2 {
+  font-size: clamp(1.45rem, 6.4vw, 3.1rem);
+  color: #f7fbff;
+  text-shadow: 0 2px 16px rgba(0, 8, 24, 0.9), 0 0 28px rgba(180, 215, 255, 0.55);
+}
+.tale .caption { margin-top: 6px; }
+.tale .wish {
+  display: none;
+  margin-top: 8px;
+  max-width: 36rem;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.stage img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  transition: left 1.15s cubic-bezier(.2,.7,.2,1), right 1.15s cubic-bezier(.2,.7,.2,1), top 1.15s cubic-bezier(.2,.7,.2,1), bottom 1.15s cubic-bezier(.2,.7,.2,1), width 1.15s ease, transform 1.15s cubic-bezier(.2,.7,.2,1), opacity 0.8s ease, filter 0.8s ease;
+}
+.patron-img { z-index: 2; }
+.unicorn {
+  width: 62vw;
+  left: -8vw;
+  top: 18%;
+  filter: drop-shadow(0 0 18px rgba(255, 60, 70, 0.55));
+}
+.horse {
+  width: 58vw;
+  right: -10vw;
+  top: 20%;
+  filter: drop-shadow(0 0 16px rgba(180, 214, 255, 0.55));
+}
+.person { z-index: 4; }
+.milica-p {
+  width: 46vw;
+  right: -2vw;
+  bottom: 1%;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(150, 190, 255, 0.25));
+}
+.milos-p {
+  width: 50vw;
+  left: -4vw;
+  bottom: 0;
+  z-index: 5;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(170, 140, 255, 0.28));
+}
+.dementor {
+  width: 34vw;
+  z-index: 3;
+  opacity: 0;
+  filter: drop-shadow(0 0 22px rgba(186, 220, 255, 0.75)) brightness(1.7) contrast(1.15);
+  transition: transform 1.3s cubic-bezier(.2,.7,.2,1), opacity 0.9s ease, filter 0.8s ease;
+}
+.d1 { left: -6vw; top: 8%; transform: translate(-30%, -40%) rotate(-8deg); }
+.d2 { right: -4vw; top: 6%; transform: translate(36%, -46%) rotate(10deg); }
+.d3 { left: 34vw; top: -2%; width: 28vw; transform: translateY(-70%) scale(0.9); }
+.name-tag { display: none;
+  position: absolute;
+  z-index: 6;
+  font-family: "Cinzel", serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f4f8ff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  transition: left 1.1s ease, right 1.1s ease, bottom 1.1s ease, opacity 0.6s ease;
+}
+.tag-milos { left: 8vw; bottom: 1.2%; }
+.tag-milica { right: 7vw; bottom: 1.2%; }
+.finale-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+.finale-actions .replay { margin-top: 0; }
+
+body[data-stage="together"] .unicorn,
+body[data-stage="together"] .horse,
+body[data-stage="together"] .person { animation: riseSoft 1.1s ease both; }
+@keyframes riseSoft {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* attack */
+body[data-stage="attack"] .dementor,
+body[data-stage="burst"] .dementor { opacity: 0.96; }
+body[data-stage="attack"] .d1,
+body[data-stage="burst"] .d1 { transform: translate(0, 0) rotate(-6deg); }
+body[data-stage="attack"] .d2,
+body[data-stage="burst"] .d2 { transform: translate(0, 0) rotate(8deg); }
+body[data-stage="attack"] .d3,
+body[data-stage="burst"] .d3 { transform: translateY(0); }
+
+body[data-stage="attack"] .milos-p {
+  left: 22vw;
+  bottom: 0;
+  width: 56vw;
+  z-index: 6;
+}
+body[data-stage="attack"] .milica-p {
+  right: -4vw;
+  bottom: 3%;
+  width: 42vw;
+  filter: brightness(0.95) drop-shadow(0 8px 16px rgba(0,0,0,0.6));
+}
+body[data-stage="attack"] .unicorn {
+  left: 8vw;
+  top: 24%;
+  width: 70vw;
+  z-index: 4;
+}
+body[data-stage="attack"] .horse {
+  right: -16vw;
+  top: 18%;
+  width: 50vw;
+  opacity: 0.88;
+}
+body[data-stage="attack"] .tag-milos { left: 28vw; }
+body[data-stage="attack"] .tag-milica { right: 2vw; }
+body[data-stage="attack"] .tale h2 { color: #e7f3ff; }
+
+/* burst */
+body[data-stage="burst"] .dementor {
+  opacity: 0;
+  filter: blur(8px) brightness(0.4);
+  transform: translateY(-18%) scale(1.08);
+}
+body[data-stage="burst"] .unicorn {
+  left: -4vw;
+  top: 20%;
+  width: 64vw;
+}
+body[data-stage="burst"] .horse {
+  right: -8vw;
+  top: 18%;
+  width: 60vw;
+  opacity: 1;
+}
+body[data-stage="burst"] .milos-p { left: -2vw; width: 48vw; }
+body[data-stage="burst"] .milica-p { right: -2vw; width: 44vw; filter: drop-shadow(0 0 16px rgba(180, 214, 255, 0.45)); }
+
+/* finale */
+body[data-stage="finale"] .tale .wish { display: block; }
+body[data-stage="finale"] .tale .caption { display: none; }
+body[data-stage="finale"] .finale-actions { opacity: 1; pointer-events: auto; }
+body[data-stage="finale"] .dementor { opacity: 0; }
+body[data-stage="finale"] .unicorn { width: 52vw; left: -6vw; top: 22%; }
+body[data-stage="finale"] .horse { width: 50vw; right: -6vw; top: 23%; }
+body[data-stage="finale"] .milos-p { width: 42vw; left: 2vw; bottom: 16%; }
+body[data-stage="finale"] .milica-p { width: 38vw; right: 2vw; bottom: 16%; }
+body[data-stage="finale"] .tag-milos { left: 10vw; bottom: 15%; }
+body[data-stage="finale"] .tag-milica { right: 8vw; bottom: 15%; }
+body[data-stage="finale"] .tale-copy { top: max(48px, calc(env(safe-area-inset-top) + 40px)); }
+
+@media (min-width: 900px) {
+  .unicorn { width: min(42vw, 620px); left: 4vw; top: 16%; }
+  .horse { width: min(40vw, 580px); right: 4vw; top: 17%; }
+  .milos-p { width: min(24vw, 340px); left: 16vw; bottom: 0; }
+  .milica-p { width: min(22vw, 310px); right: 16vw; bottom: 0; }
+  .dementor { width: min(18vw, 260px); }
+  .d1 { left: 2vw; top: 10%; }
+  .d2 { right: 2vw; top: 8%; }
+  .d3 { left: 42vw; top: 0; width: min(15vw, 220px); }
+  .tag-milos { left: 22vw; bottom: 1%; }
+  .tag-milica { right: 21vw; bottom: 1%; }
+  body[data-stage="attack"] .milos-p { left: 36vw; width: min(26vw, 360px); }
+  body[data-stage="attack"] .milica-p { right: 12vw; width: min(20vw, 280px); }
+  body[data-stage="attack"] .unicorn { left: 22vw; top: 20%; width: min(46vw, 680px); }
+  body[data-stage="attack"] .horse { right: 2vw; top: 16%; width: min(32vw, 480px); }
+  body[data-stage="attack"] .tag-milos { left: 42vw; }
+  body[data-stage="attack"] .tag-milica { right: 16vw; }
+  body[data-stage="finale"] .unicorn { width: min(34vw, 500px); left: 12vw; top: 18%; }
+  body[data-stage="finale"] .horse { width: min(32vw, 480px); right: 12vw; top: 19%; }
+  body[data-stage="finale"] .milos-p { width: min(18vw, 250px); left: 28vw; bottom: 14%; }
+  body[data-stage="finale"] .milica-p { width: min(16vw, 230px); right: 28vw; bottom: 14%; }
+  body[data-stage="finale"] .tag-milos { left: 32vw; bottom: 13%; }
+  body[data-stage="finale"] .tag-milica { right: 31vw; bottom: 13%; }
+  .tale h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
+}
+@media (min-width: 900px) {
+  body[data-stage="burst"] .milos-p { width: min(22vw, 310px); left: 14vw; bottom: 0; }
+  body[data-stage="burst"] .milica-p { width: min(20vw, 290px); right: 14vw; bottom: 0; }
+  body[data-stage="burst"] .unicorn { width: min(40vw, 600px); left: 6vw; top: 16%; }
+  body[data-stage="burst"] .horse { width: min(38vw, 560px); right: 6vw; top: 17%; }
+}
+@media (max-width: 520px) {
+  .spell { font-size: clamp(1.45rem, 6.6vw, 1.85rem); letter-spacing: 0.02em; }
 }
